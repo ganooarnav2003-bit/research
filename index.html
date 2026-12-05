@@ -4,6 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>My Research — Research Paper Library</title>
+<meta name="description" content="A shared library for discovering, uploading and citing the group's research papers — searchable, taggable and exportable to BibTeX.">
+<meta name="theme-color" content="#1f3a5f">
+<meta property="og:title" content="My Research — Research Paper Library">
+<meta property="og:description" content="A shared library for discovering, uploading and citing the group's research papers.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%231f3a5f'/%3E%3Crect x='8' y='5' width='8' height='3' rx='1' fill='%23fff'/%3E%3Crect x='5.5' y='10.5' width='13' height='3' rx='1' fill='%23fff'/%3E%3Crect x='3' y='16' width='18' height='3' rx='1' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;600;700&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -60,7 +66,15 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-body
 .shortcuts-pop .sc-row{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;margin-bottom:7px;}
 .shortcuts-pop .sc-row:last-child{margin-bottom:0;}
 .shortcuts-pop kbd{background:var(--surface-2);border:1px solid var(--border);border-radius:5px;padding:1px 6px;font-family:ui-monospace,monospace;font-size:11px;}
+.skip-link{position:absolute;left:12px;top:-50px;z-index:100;background:var(--accent);color:#fff;padding:10px 16px;border-radius:8px;font-weight:600;font-size:13.5px;text-decoration:none;transition:top .12s ease;}
+.skip-link:focus{top:12px;}
+.toast-stack{position:fixed;left:22px;bottom:76px;z-index:60;display:flex;flex-direction:column-reverse;gap:8px;max-width:calc(100vw - 100px);}
+.toast{background:var(--accent-ink);color:#fff;padding:11px 16px;border-radius:10px;font-size:13px;font-weight:600;box-shadow:0 8px 24px rgba(10,14,22,0.25);display:flex;align-items:center;gap:8px;animation:toastIn .15s ease;}
+.toast.error{background:var(--danger);}
+.toast svg{width:15px;height:15px;flex:none;}
+@keyframes toastIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
 </style>
+<a class="skip-link" href="#main-content">Skip to content</a>
 <header class="site-header">
   <div class="brand">
     <span class="brand-logo" aria-hidden="true">
@@ -93,7 +107,7 @@ main{max-width:1080px;margin:0 auto;padding:28px 24px 64px;}
 .view-title{font-family:var(--font-display);font-weight:600;font-size:28px;margin:0 0 4px;text-wrap:balance;}
 .view-sub{margin:0;color:var(--text-muted);font-size:14.5px;max-width:65ch;}
 </style>
-<main>
+<main id="main-content" tabindex="-1">
 
   <!-- Browse view -->
   <section class="view active" id="view-browse">
@@ -136,6 +150,14 @@ main{max-width:1080px;margin:0 auto;padding:28px 24px 64px;}
       .saved-chip{appearance:none;border:1px solid var(--border);background:var(--surface);color:var(--text-muted);font:inherit;font-size:12.5px;font-weight:600;padding:5px 12px;border-radius:999px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;}
       .saved-chip svg{width:13px;height:13px;}
       .saved-chip[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:#fff;}
+      #mine-chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff;}
+      .load-more-row{display:flex;justify-content:center;margin-top:20px;}
+      .load-more-btn{appearance:none;border:1px solid var(--border);background:var(--surface);color:var(--text);font:inherit;font-weight:600;font-size:13.5px;padding:10px 22px;border-radius:999px;cursor:pointer;}
+      .load-more-btn:hover{border-color:var(--accent);color:var(--accent);}
+      .back-to-top{position:fixed;left:22px;bottom:22px;z-index:35;width:40px;height:40px;border-radius:50%;border:1px solid var(--border);background:var(--surface);color:var(--text);box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .15s ease,transform .15s ease;}
+      .back-to-top.show{opacity:1;pointer-events:auto;}
+      .back-to-top svg{width:18px;height:18px;}
+      .back-to-top:hover{transform:translateY(-2px);border-color:var(--accent);color:var(--accent);}
       .card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;}
       .star-btn{appearance:none;border:none;background:transparent;color:var(--text-muted);cursor:pointer;padding:2px;flex:none;line-height:0;}
       .star-btn svg{width:19px;height:19px;}
@@ -170,6 +192,10 @@ main{max-width:1080px;margin:0 auto;padding:28px 24px 64px;}
       <button class="saved-chip" id="saved-chip" type="button" aria-pressed="false" hidden>
         <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.9L12 17.8 5.8 21l1.2-6.9-5-4.9 6.9-1z"/></svg>
         Saved
+      </button>
+      <button class="saved-chip" id="mine-chip" type="button" aria-pressed="false" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-7 8-7s8 3 8 7"/></svg>
+        My uploads
       </button>
       <div class="tag-row" id="tag-row" hidden></div>
       <div class="collection-row-wrap" id="collection-row-wrap" style="display:none;align-items:center;gap:8px;flex-wrap:wrap;width:100%;">
@@ -307,9 +333,11 @@ main{max-width:1080px;margin:0 auto;padding:28px 24px 64px;}
 <style>
 .site-footer{border-top:1px solid var(--border);padding:22px 24px 30px;text-align:center;color:var(--text-muted);font-size:12.5px;}
 .site-footer strong{color:var(--text);font-family:var(--font-display);font-weight:600;}
+.site-footer .footer-meta{margin-top:4px;font-size:11.5px;opacity:0.85;}
 </style>
 <footer class="site-footer">
-  <strong>My Research</strong> — a shared library for research papers
+  <div><strong>My Research</strong> — a shared library for research papers</div>
+  <div class="footer-meta" id="footer-meta"></div>
 </footer>
 
 <style>
@@ -376,6 +404,10 @@ main{max-width:1080px;margin:0 auto;padding:28px 24px 64px;}
 .chat-send svg{width:16px;height:16px;}
 .chat-note{font-size:10.5px;color:var(--text-muted);padding:0 14px 10px;text-align:center;flex:none;}
 </style>
+<div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+<button class="back-to-top" id="back-to-top" type="button" aria-label="Back to top">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+</button>
 <button class="chat-fab" id="chat-fab" type="button" aria-label="Ask a question about the library" hidden>
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.4 8.4 0 01-1.3 4.5L21 20l-4.2-1.1a8.5 8.5 0 11-5.5-15.4 8.4 8.4 0 019 7.5z"/></svg>
 </button>
@@ -484,6 +516,9 @@ main{max-width:1080px;margin:0 auto;padding:28px 24px 64px;}
   var activeTag = null;
   var activeCollection = null;
   var savedOnly = false;
+  var mineOnly = false;
+  var visibleCount = 12;     // how many cards are shown before "Load more"
+  var PAGE_SIZE = 12;
   var profileCache = {};     // uploaderId -> display name
   var bookmarkedIds = {};    // paper id -> true, for the current viewer
   var dbRef = null, assetsRef = null, userRef = null, currentUserId = null, isEditor = false;
@@ -495,15 +530,47 @@ main{max-width:1080px;margin:0 auto;padding:28px 24px 64px;}
   var collectionRow = document.getElementById('collection-row');
   var statsStrip = document.getElementById('stats-strip');
   var savedChip = document.getElementById('saved-chip');
+  var mineChip = document.getElementById('mine-chip');
   var searchInput = document.getElementById('search-input');
   var sortSelect = document.getElementById('sort-select');
   var copyCitationsBtn = document.getElementById('copy-citations-btn');
   var copyCitationsLabel = document.getElementById('copy-citations-label');
+  var footerMeta = document.getElementById('footer-meta');
+  var toastStack = document.getElementById('toast-stack');
+  var backToTop = document.getElementById('back-to-top');
 
   savedChip.addEventListener('click', function(){
     savedOnly = !savedOnly;
     savedChip.setAttribute('aria-pressed', String(savedOnly));
+    visibleCount = PAGE_SIZE;
     renderResults();
+  });
+  mineChip.addEventListener('click', function(){
+    mineOnly = !mineOnly;
+    mineChip.setAttribute('aria-pressed', String(mineOnly));
+    visibleCount = PAGE_SIZE;
+    renderResults();
+  });
+
+  /* ---------- Toast notifications ---------- */
+  function showToast(text, kind){
+    var toast = document.createElement('div');
+    toast.className = 'toast' + (kind === 'error' ? ' error' : '');
+    var icon = kind === 'error'
+      ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>'
+      : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>';
+    toast.innerHTML = icon;
+    toast.appendChild(document.createTextNode(text));
+    toastStack.appendChild(toast);
+    setTimeout(function(){ toast.remove(); }, 3200);
+  }
+
+  /* ---------- Back-to-top ---------- */
+  window.addEventListener('scroll', function(){
+    backToTop.classList.toggle('show', window.scrollY > 420);
+  });
+  backToTop.addEventListener('click', function(){
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   });
 
   /* "/" jumps to search, unless the viewer is already typing somewhere */
@@ -556,6 +623,7 @@ main{max-width:1080px;margin:0 auto;padding:28px 24px 64px;}
       chip.setAttribute('aria-pressed', String(activeTag === t));
       chip.addEventListener('click', function(){
         activeTag = (activeTag === t) ? null : t;
+        visibleCount = PAGE_SIZE;
         renderTagRow();
         renderResults();
       });
@@ -578,6 +646,7 @@ main{max-width:1080px;margin:0 auto;padding:28px 24px 64px;}
       chip.setAttribute('aria-pressed', String(activeCollection === c));
       chip.addEventListener('click', function(){
         activeCollection = (activeCollection === c) ? null : c;
+        visibleCount = PAGE_SIZE;
         renderCollectionRow();
         renderResults();
       });
@@ -589,6 +658,7 @@ main{max-width:1080px;margin:0 auto;padding:28px 24px 64px;}
     var q = (searchInput.value || '').trim().toLowerCase();
     var list = papers.filter(function(p){
       if(savedOnly && !bookmarkedIds[p.id]) return false;
+      if(mineOnly && p.uploaderId !== currentUserId) return false;
       if(activeTag && (p.tags||[]).indexOf(activeTag) === -1) return false;
       if(activeCollection && p.collection !== activeCollection) return false;
       if(!q) return true;
@@ -635,9 +705,10 @@ main{max-width:1080px;margin:0 auto;padding:28px 24px 64px;}
           '</div></div>');
         return;
       }
+      var shown = list.slice(0, visibleCount);
       var grid = document.createElement('div');
       grid.className = 'paper-grid';
-      list.forEach(function(p){
+      shown.forEach(function(p){
         var card = document.createElement('article');
         card.className = 'paper-card';
         card.addEventListener('click', function(){ openModal(p); });
@@ -683,11 +754,19 @@ main{max-width:1080px;margin:0 auto;padding:28px 24px 64px;}
       });
       resultsArea.innerHTML = '';
       resultsArea.appendChild(grid);
+      if(list.length > shown.length){
+        var moreRow = document.createElement('div'); moreRow.className = 'load-more-row';
+        var moreBtn = document.createElement('button'); moreBtn.type = 'button'; moreBtn.className = 'load-more-btn';
+        moreBtn.textContent = 'Load more (' + (list.length - shown.length) + ' remaining)';
+        moreBtn.addEventListener('click', function(){ visibleCount += PAGE_SIZE; renderResults(); });
+        moreRow.appendChild(moreBtn);
+        resultsArea.appendChild(moreRow);
+      }
     });
   }
 
-  searchInput.addEventListener('input', renderResults);
-  sortSelect.addEventListener('change', renderResults);
+  searchInput.addEventListener('input', function(){ visibleCount = PAGE_SIZE; renderResults(); });
+  sortSelect.addEventListener('change', function(){ visibleCount = PAGE_SIZE; renderResults(); });
 
   copyCitationsBtn.addEventListener('click', function(){
     var list = getFiltered();
@@ -737,7 +816,15 @@ main{max-width:1080px;margin:0 auto;padding:28px 24px 64px;}
     renderStats();
     renderResults();
     refreshFormDatalists();
+    renderFooterMeta();
     if(views.dashboard.classList.contains('active')) renderDashboard();
+  }
+
+  function renderFooterMeta(){
+    if(!papers.length){ footerMeta.textContent = ''; return; }
+    var newest = papers.reduce(function(max, p){ return (p.uploadedAt||0) > (max||0) ? p.uploadedAt : max; }, 0);
+    footerMeta.textContent = papers.length + ' paper' + (papers.length === 1 ? '' : 's') + ' in the library' +
+      (newest ? ' · last added ' + formatDate(newest) : '');
   }
 
   /* keeps the tag/collection autocomplete lists in the upload & edit forms in sync with the library */
@@ -1035,6 +1122,7 @@ main{max-width:1080px;margin:0 auto;padding:28px 24px 64px;}
       function resetForm(){
         progressTrack.classList.remove('active');
         setNote('Added to the library.', 'success');
+        showToast('"' + title + '" was added to the library.');
         document.getElementById('f-title').value = '';
         document.getElementById('f-authors').value = '';
         document.getElementById('f-abstract').value = '';
@@ -1233,8 +1321,12 @@ main{max-width:1080px;margin:0 auto;padding:28px 24px 64px;}
       delBtn.addEventListener('click', function(){
         if(delBtn.dataset.confirm === '1'){
           delBtn.disabled = true;
-          dbRef.collection('papers').doc(p.id).delete().then(function(){ closeModal(); }).catch(function(){
+          dbRef.collection('papers').doc(p.id).delete().then(function(){
+            closeModal();
+            showToast('Paper deleted.');
+          }).catch(function(){
             note.textContent = 'Could not delete this paper. Please try again.'; delBtn.disabled = false;
+            showToast('Could not delete this paper.', 'error');
           });
         } else {
           delBtn.dataset.confirm = '1';
@@ -1312,6 +1404,7 @@ main{max-width:1080px;margin:0 auto;padding:28px 24px 64px;}
       saveBtn.disabled = true;
       dbRef.collection('papers').doc(p.id).update(updated).then(function(){
         renderModalView(Object.assign({}, p, updated));
+        showToast('Changes saved.');
       }).catch(function(){
         note.textContent = 'Could not save changes. Please try again.';
         saveBtn.disabled = false;
@@ -1477,6 +1570,7 @@ main{max-width:1080px;margin:0 auto;padding:28px 24px 64px;}
       function afterUser(){
         if(dbRef && currentUserId){
           savedChip.hidden = false;
+          mineChip.hidden = false;
           dbRef.collection('data/users/' + currentUserId + '/bookmarks').onSnapshot(function(docs){
             bookmarkedIds = {};
             (docs || []).forEach(function(d){ bookmarkedIds[d.paperId || d.id] = true; });
