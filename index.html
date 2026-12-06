@@ -89,6 +89,7 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-body
     <button class="tab-btn" id="tab-browse" role="tab" aria-selected="true" aria-controls="view-browse">Browse</button>
     <button class="tab-btn" id="tab-dashboard" role="tab" aria-selected="false" aria-controls="view-dashboard">Dashboard</button>
     <button class="tab-btn" id="tab-upload" role="tab" aria-selected="false" aria-controls="view-upload">Upload</button>
+    <button class="tab-btn" id="tab-pricing" role="tab" aria-selected="false" aria-controls="view-pricing">Pricing</button>
   </nav>
   <div class="header-right">
     <div class="shortcuts-wrap" style="position:relative;">
@@ -335,6 +336,45 @@ main{max-width:1080px;margin:0 auto;padding:28px 24px 64px;}
     </div>
   </section>
 
+  <section class="view" id="view-pricing">
+    <style>
+      .pricing-banner{display:flex;align-items:flex-start;gap:10px;background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:12px 16px;margin-bottom:22px;font-size:13px;color:var(--text-muted);max-width:760px;}
+      .pricing-banner[hidden]{display:none;}
+      .pricing-banner svg{width:17px;height:17px;flex:none;margin-top:1px;color:var(--gold);}
+      .plan-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px;max-width:1080px;}
+      .plan-card{position:relative;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:22px 18px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:12px;}
+      .plan-card.popular{border-color:var(--accent);box-shadow:0 1px 2px rgba(20,25,35,0.04),0 8px 22px rgba(31,58,95,0.14);}
+      .plan-badge{position:absolute;top:-11px;left:50%;transform:translateX(-50%);background:var(--accent);color:#fff;font-size:10.5px;font-weight:700;letter-spacing:0.03em;text-transform:uppercase;padding:4px 12px;border-radius:999px;white-space:nowrap;}
+      .plan-name{font-family:var(--font-display);font-size:19px;font-weight:600;}
+      .plan-tagline{font-size:12.5px;color:var(--text-muted);min-height:2.4em;}
+      .plan-price{font-size:28px;font-weight:700;font-family:var(--font-display);}
+      .plan-price span{font-size:13px;font-weight:600;color:var(--text-muted);}
+      .plan-persave{font-size:11.5px;color:var(--good);font-weight:600;min-height:1.4em;}
+      .plan-features{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:7px;font-size:12.5px;flex:1;}
+      .plan-features li{display:flex;align-items:flex-start;gap:6px;}
+      .plan-features li svg{width:14px;height:14px;flex:none;margin-top:1.5px;color:var(--good);}
+      .plan-features li.unavail{color:var(--text-muted);}
+      .plan-features li.unavail svg{color:var(--border);}
+      .plan-btn{appearance:none;border:1px solid var(--accent);background:transparent;color:var(--accent);font:inherit;font-weight:700;font-size:13.5px;padding:10px 14px;border-radius:9px;cursor:pointer;transition:background-color .12s ease,color .12s ease;}
+      .plan-btn:hover{background:var(--accent);color:#fff;}
+      .plan-card.active .plan-btn{background:var(--good);border-color:var(--good);color:#fff;cursor:default;}
+      .plan-current{font-size:12px;font-weight:700;color:var(--good);}
+      .current-plan-strip{max-width:1080px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 18px;margin-bottom:18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13.5px;}
+      .current-plan-strip[hidden]{display:none;}
+      .cancel-plan-btn{appearance:none;border:none;background:transparent;color:var(--danger);font:inherit;font-weight:600;font-size:12.5px;cursor:pointer;padding:4px;}
+    </style>
+    <div class="view-head">
+      <h1 class="view-title">Pricing</h1>
+      <p class="view-sub">Pick a plan for full access to the library — from a quick 7-day look to a full year.</p>
+    </div>
+    <div class="pricing-banner">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
+      <span>Demo only — no real payment is taken. Choosing a plan just marks it active in your browser so you can see what a subscription flow would look like.</span>
+    </div>
+    <div class="current-plan-strip" id="current-plan-strip" hidden></div>
+    <div class="plan-grid" id="plan-grid"></div>
+  </section>
+
 </main>
 
 <style>
@@ -480,23 +520,26 @@ main{max-width:1080px;margin:0 auto;padding:28px 24px 64px;}
   });
 
   /* ---------- Tabs / hash routing (#browse, #dashboard, #upload) ---------- */
-  var views = { browse: document.getElementById('view-browse'), dashboard: document.getElementById('view-dashboard'), upload: document.getElementById('view-upload') };
-  var tabs = { browse: document.getElementById('tab-browse'), dashboard: document.getElementById('tab-dashboard'), upload: document.getElementById('tab-upload') };
+  var views = { browse: document.getElementById('view-browse'), dashboard: document.getElementById('view-dashboard'), upload: document.getElementById('view-upload'), pricing: document.getElementById('view-pricing') };
+  var tabs = { browse: document.getElementById('tab-browse'), dashboard: document.getElementById('tab-dashboard'), upload: document.getElementById('tab-upload'), pricing: document.getElementById('tab-pricing') };
+  var ROUTES = ['browse', 'dashboard', 'upload', 'pricing'];
   function showView(name){
-    if(name !== 'browse' && name !== 'upload' && name !== 'dashboard') name = 'browse';
+    if(ROUTES.indexOf(name) === -1) name = 'browse';
     Object.keys(views).forEach(function(k){
       views[k].classList.toggle('active', k === name);
       tabs[k].setAttribute('aria-selected', String(k === name));
     });
     if(name === 'dashboard') renderDashboard();
+    if(name === 'pricing') renderPricing();
   }
   function routeFromHash(){
     var h = (location.hash || '').replace('#','');
-    showView(h === 'upload' ? 'upload' : (h === 'dashboard' ? 'dashboard' : 'browse'));
+    showView(ROUTES.indexOf(h) !== -1 ? h : 'browse');
   }
   tabs.browse.addEventListener('click', function(){ location.hash = '#browse'; });
   tabs.dashboard.addEventListener('click', function(){ location.hash = '#dashboard'; });
   tabs.upload.addEventListener('click', function(){ location.hash = '#upload'; });
+  tabs.pricing.addEventListener('click', function(){ location.hash = '#pricing'; });
   window.addEventListener('hashchange', routeFromHash);
   routeFromHash();
 
@@ -1562,6 +1605,102 @@ main{max-width:1080px;margin:0 auto;padding:28px 24px 64px;}
   }
   chatSend.addEventListener('click', sendChat);
   chatInput.addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.preventDefault(); sendChat(); } });
+
+  /* ---------- Pricing (demo only — no real payment, just a localStorage-backed plan selector) ---------- */
+  var PLAN_KEY = 'my-research-demo-plan';
+  var PLANS = [
+    { id: '7day', name: '7-Day Pass', days: 7, price: 99, tagline: 'A quick look at the full library.',
+      features: [['Unlimited browsing & search', true], ['Save & bookmark papers', true], ['BibTeX & citation export', true], ['Ask-the-library chat assistant', false], ['Priority support', false]] },
+    { id: '14day', name: '14-Day Pass', days: 14, price: 179, tagline: 'Double the time to dig in.',
+      features: [['Unlimited browsing & search', true], ['Save & bookmark papers', true], ['BibTeX & citation export', true], ['Ask-the-library chat assistant', true], ['Priority support', false]] },
+    { id: '1month', name: '1 Month', days: 30, price: 349, tagline: 'Flexible, cancel anytime.',
+      features: [['Unlimited browsing & search', true], ['Save & bookmark papers', true], ['BibTeX & citation export', true], ['Ask-the-library chat assistant', true], ['Priority support', false]] },
+    { id: '6month', name: '6 Months', days: 182, price: 1799, badge: 'Most popular',
+      tagline: 'Save 14% versus paying monthly.',
+      features: [['Unlimited browsing & search', true], ['Save & bookmark papers', true], ['BibTeX & citation export', true], ['Ask-the-library chat assistant', true], ['Priority support', true]] },
+    { id: '1year', name: '1 Year', days: 365, price: 2999, badge: 'Best value',
+      tagline: 'Save 28% versus paying monthly.',
+      features: [['Unlimited browsing & search', true], ['Save & bookmark papers', true], ['BibTeX & citation export', true], ['Ask-the-library chat assistant', true], ['Priority support', true]] }
+  ];
+
+  function readActivePlan(){
+    try {
+      var raw = localStorage.getItem(PLAN_KEY);
+      if(!raw) return null;
+      var saved = JSON.parse(raw);
+      if(!saved || !saved.expiresAt || saved.expiresAt < Date.now()) return null;
+      return saved;
+    } catch(e){ return null; }
+  }
+  function writeActivePlan(saved){
+    try {
+      if(saved) localStorage.setItem(PLAN_KEY, JSON.stringify(saved));
+      else localStorage.removeItem(PLAN_KEY);
+    } catch(e){ /* storage unavailable: demo still works, just won't persist across reloads */ }
+  }
+
+  function renderPricing(){
+    var planGrid = document.getElementById('plan-grid');
+    var strip = document.getElementById('current-plan-strip');
+    var active = readActivePlan();
+
+    if(active){
+      var plan = PLANS.filter(function(p){ return p.id === active.planId; })[0];
+      strip.hidden = false;
+      strip.innerHTML = '';
+      var label = document.createElement('span');
+      label.innerHTML = '<strong>Current plan:</strong> ';
+      label.appendChild(document.createTextNode((plan ? plan.name : active.planId) + ' — active until ' + formatDate(active.expiresAt)));
+      var cancelBtn = document.createElement('button'); cancelBtn.type = 'button'; cancelBtn.className = 'cancel-plan-btn'; cancelBtn.textContent = 'Cancel plan';
+      cancelBtn.addEventListener('click', function(){ writeActivePlan(null); showToast('Demo plan cancelled.'); renderPricing(); });
+      strip.appendChild(label);
+      strip.appendChild(cancelBtn);
+    } else {
+      strip.hidden = true;
+    }
+
+    planGrid.innerHTML = '';
+    PLANS.forEach(function(plan){
+      var isActive = active && active.planId === plan.id;
+      var card = document.createElement('div');
+      card.className = 'plan-card' + (plan.badge ? ' popular' : '') + (isActive ? ' active' : '');
+      if(plan.badge){
+        var badge = document.createElement('span'); badge.className = 'plan-badge'; badge.textContent = plan.badge;
+        card.appendChild(badge);
+      }
+      var name = document.createElement('div'); name.className = 'plan-name'; name.textContent = plan.name; card.appendChild(name);
+      var tagline = document.createElement('div'); tagline.className = 'plan-tagline'; tagline.textContent = plan.tagline || ''; card.appendChild(tagline);
+      var price = document.createElement('div'); price.className = 'plan-price';
+      price.appendChild(document.createTextNode('₹' + plan.price));
+      var perSpan = document.createElement('span'); perSpan.textContent = ' / ' + plan.days + ' days';
+      price.appendChild(perSpan);
+      card.appendChild(price);
+      var perDay = document.createElement('div'); perDay.className = 'plan-persave';
+      perDay.textContent = '₹' + (plan.price / plan.days).toFixed(2) + ' per day';
+      card.appendChild(perDay);
+      var list = document.createElement('ul'); list.className = 'plan-features';
+      plan.features.forEach(function(f){
+        var li = document.createElement('li');
+        if(!f[1]) li.className = 'unavail';
+        li.innerHTML = f[1]
+          ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>'
+          : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+        li.appendChild(document.createTextNode(f[0]));
+        list.appendChild(li);
+      });
+      card.appendChild(list);
+      var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'plan-btn';
+      btn.textContent = isActive ? 'Active plan' : 'Choose this plan';
+      if(isActive) btn.disabled = true;
+      btn.addEventListener('click', function(){
+        writeActivePlan({ planId: plan.id, startedAt: Date.now(), expiresAt: Date.now() + plan.days * 24 * 60 * 60 * 1000 });
+        showToast('"' + plan.name + '" is now your active demo plan.');
+        renderPricing();
+      });
+      card.appendChild(btn);
+      planGrid.appendChild(card);
+    });
+  }
 
   /* ---------- Demo mode: used only when window.claude isn't present (e.g. a static copy hosted outside Claude) ---------- */
   var DEMO_PAPERS = [
