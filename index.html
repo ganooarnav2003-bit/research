@@ -175,10 +175,40 @@ main{max-width:1080px;margin:0 auto;padding:28px 24px 64px;}
       .demo-banner{display:flex;align-items:flex-start;gap:10px;background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:12px 16px;margin-bottom:18px;font-size:13px;color:var(--text-muted);}
       .demo-banner[hidden]{display:none;}
       .demo-banner svg{width:17px;height:17px;flex:none;margin-top:1px;color:var(--gold);}
+      .nav-intro{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px;}
+      @media (max-width:860px){ .nav-intro{grid-template-columns:repeat(2,1fr);} }
+      @media (max-width:520px){ .nav-intro{grid-template-columns:1fr;} }
+      .nav-intro-card{display:flex;flex-direction:column;gap:5px;background:var(--surface);border:1px solid var(--border);border-radius:13px;padding:16px 16px 17px;text-decoration:none;color:var(--text);transition:border-color .12s ease,transform .12s ease;}
+      .nav-intro-card:hover{border-color:var(--accent);transform:translateY(-2px);}
+      .nav-intro-card svg{width:18px;height:18px;color:var(--accent);}
+      .nav-intro-card strong{font-family:var(--font-display);font-size:14.5px;font-weight:600;margin-top:2px;}
+      .nav-intro-card span{font-size:12px;line-height:1.55;color:var(--text-muted);}
     </style>
     <div class="view-head">
       <h1 class="view-title">Browse the collection</h1>
       <p class="view-sub">Search, filter by topic, and open any paper the group has shared here.</p>
+    </div>
+    <div class="nav-intro">
+      <a class="nav-intro-card" href="#browse">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+        <strong>Browse</strong>
+        <span>Search by title, author or topic.<br>Filter by tags &amp; collections.<br>Open any paper instantly.</span>
+      </a>
+      <a class="nav-intro-card" href="#dashboard">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19V10M12 19V5M20 19v-7"/></svg>
+        <strong>Dashboard</strong>
+        <span>See library stats at a glance.<br>Track uploads over time.<br>Spot top topics &amp; contributors.</span>
+      </a>
+      <a class="nav-intro-card" href="#upload">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 21h16"/></svg>
+        <strong>Upload</strong>
+        <span>Share a PDF, or just type details.<br>Title fills in from the file.<br>Duplicate-title warnings included.</span>
+      </a>
+      <a class="nav-intro-card" href="#pricing">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="12" rx="2"/><path d="M3 11h18"/></svg>
+        <strong>Pricing</strong>
+        <span>Plans from 7 days to a year.<br>Compare features per tier.<br>Demo only — no real payment.</span>
+      </a>
     </div>
     <div class="demo-banner" id="demo-banner" hidden>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
@@ -308,8 +338,15 @@ main{max-width:1080px;margin:0 auto;padding:28px 24px 64px;}
       .upload-mode-toggle{display:flex;gap:4px;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:3px;margin-bottom:18px;}
       .mode-btn{flex:1;appearance:none;border:none;background:transparent;color:var(--text-muted);font:inherit;font-weight:600;font-size:13.5px;padding:9px 12px;border-radius:7px;cursor:pointer;}
       .mode-btn[aria-pressed="true"]{background:var(--accent);color:#fff;}
-      .file-drop{border:1.5px dashed var(--border);border-radius:11px;padding:18px;text-align:center;background:var(--surface-2);cursor:pointer;transition:border-color .12s ease;}
+      .file-drop{border:1.5px dashed var(--border);border-radius:11px;padding:18px;text-align:center;background:var(--surface-2);cursor:pointer;transition:border-color .12s ease,background-color .12s ease;}
       .file-drop.has-file{border-style:solid;border-color:var(--accent);}
+      .file-drop.dragover{border-color:var(--accent);background:var(--surface);}
+      .more-details{margin-bottom:16px;border:1px solid var(--border);border-radius:11px;background:var(--surface-2);}
+      .more-details summary{cursor:pointer;padding:11px 14px;font-size:13.5px;font-weight:600;list-style:none;display:flex;align-items:center;gap:6px;user-select:none;}
+      .more-details summary::-webkit-details-marker{display:none;}
+      .more-details summary::before{content:'▸';font-size:11px;color:var(--text-muted);transition:transform .12s ease;}
+      .more-details[open] summary::before{transform:rotate(90deg);}
+      .more-details-body{padding:4px 14px 14px;}
       .file-drop input{display:none;}
       .file-drop-text{font-size:13.5px;color:var(--text-muted);}
       .file-drop-text strong{color:var(--text);}
@@ -1046,6 +1083,13 @@ main{max-width:1080px;margin:0 auto;padding:28px 24px 64px;}
           '<button type="button" class="mode-btn" id="mode-file" aria-pressed="true">Upload a PDF</button>' +
           '<button type="button" class="mode-btn" id="mode-manual" aria-pressed="false">Type details only</button>' +
         '</div>' +
+        '<div class="field" id="field-file"><label>PDF file</label>' +
+          '<div class="file-drop" id="file-drop" tabindex="0" role="button" aria-describedby="file-drop-text">' +
+            '<input type="file" id="f-file" accept="application/pdf,.pdf">' +
+            '<div class="file-drop-text" id="file-drop-text"><strong>Click, or drag a PDF here</strong><br>title & authors below fill in automatically where possible — up to 20 MB</div>' +
+          '</div>' +
+          '<div class="field-error">Choose a PDF file to upload.</div></div>' +
+        '<p class="form-note" id="manual-note" hidden>No file needed — this paper will be saved with just the details below, without a PDF attached.</p>' +
         '<div class="field-row">' +
           '<div class="field" id="field-title"><label for="f-title">Title</label>' +
             '<input type="text" id="f-title" placeholder="e.g. Attention Is All You Need">' +
@@ -1054,25 +1098,23 @@ main{max-width:1080px;margin:0 auto;padding:28px 24px 64px;}
             '<input type="text" id="f-authors" placeholder="e.g. A. Vaswani, N. Shazeer">' +
             '<div class="field-error">At least one author is required.</div></div>' +
         '</div>' +
-        '<div class="field"><label for="f-abstract">Abstract <span class="hint">— optional</span></label>' +
-          '<textarea id="f-abstract" placeholder="A short summary of the paper"></textarea></div>' +
-        '<div class="field"><label for="f-tags">Tags <span class="hint">— optional, separate with commas</span></label>' +
-          '<input type="text" id="f-tags" list="tag-options-upload" placeholder="e.g. nlp, transformers">' +
-          '<datalist id="tag-options-upload" data-role="tag-options"></datalist></div>' +
-        '<div class="field-row">' +
-          '<div class="field"><label for="f-collection">Collection <span class="hint">— optional</span></label>' +
-            '<input type="text" id="f-collection" list="collection-options-upload" placeholder="e.g. Thesis references">' +
-            '<datalist id="collection-options-upload" data-role="collection-options"></datalist></div>' +
-          '<div class="field"><label for="f-link">DOI / arXiv link <span class="hint">— optional</span></label>' +
-            '<input type="text" id="f-link" placeholder="e.g. 10.1000/xyz or arxiv.org/abs/1706.03762"></div>' +
-        '</div>' +
-        '<div class="field" id="field-file"><label>PDF file</label>' +
-          '<div class="file-drop" id="file-drop" tabindex="0" role="button" aria-describedby="file-drop-text">' +
-            '<input type="file" id="f-file" accept="application/pdf,.pdf">' +
-            '<div class="file-drop-text" id="file-drop-text"><strong>Click to choose a PDF</strong><br>up to 20 MB</div>' +
+        '<details class="more-details" id="more-details">' +
+          '<summary>Add more details <span class="hint">— optional</span></summary>' +
+          '<div class="more-details-body">' +
+            '<div class="field"><label for="f-abstract">Abstract <span class="hint">— optional</span></label>' +
+              '<textarea id="f-abstract" placeholder="A short summary of the paper"></textarea></div>' +
+            '<div class="field"><label for="f-tags">Tags <span class="hint">— optional, separate with commas</span></label>' +
+              '<input type="text" id="f-tags" list="tag-options-upload" placeholder="e.g. nlp, transformers">' +
+              '<datalist id="tag-options-upload" data-role="tag-options"></datalist></div>' +
+            '<div class="field-row">' +
+              '<div class="field"><label for="f-collection">Collection <span class="hint">— optional</span></label>' +
+                '<input type="text" id="f-collection" list="collection-options-upload" placeholder="e.g. Thesis references">' +
+                '<datalist id="collection-options-upload" data-role="collection-options"></datalist></div>' +
+              '<div class="field"><label for="f-link">DOI / arXiv link <span class="hint">— optional</span></label>' +
+                '<input type="text" id="f-link" placeholder="e.g. 10.1000/xyz or arxiv.org/abs/1706.03762"></div>' +
+            '</div>' +
           '</div>' +
-          '<div class="field-error">Choose a PDF file to upload.</div></div>' +
-        '<p class="form-note" id="manual-note" hidden>No file needed — this paper will be saved with just the details above, without a PDF attached.</p>' +
+        '</details>' +
         '<div class="progress-track" id="progress-track"><div class="progress-bar"></div></div>' +
         '<div class="submit-row">' +
           '<button class="submit-btn" id="submit-btn" type="button">Add to library</button>' +
@@ -1106,13 +1148,47 @@ main{max-width:1080px;margin:0 auto;padding:28px 24px 64px;}
     modeFileBtn.addEventListener('click', function(){ setMode('file'); });
     modeManualBtn.addEventListener('click', function(){ setMode('manual'); });
 
+    var titleInput = document.getElementById('f-title');
+
+    function titleFromFilename(name){
+      var base = name.replace(/\.pdf$/i, '').replace(/[_\-]+/g, ' ').replace(/\s+/g, ' ').trim();
+      if(!base) return '';
+      return base.replace(/\w\S*/g, function(w){
+        return /[A-Z]{2,}/.test(w) ? w : w.charAt(0).toUpperCase() + w.slice(1);
+      });
+    }
+    function acceptFile(f){
+      if(!f) return;
+      var isPdf = (f.type && f.type === 'application/pdf') || /\.pdf$/i.test(f.name);
+      if(!isPdf){ setNote('Please choose a PDF file.', 'error'); return; }
+      if(uploadMode !== 'file') setMode('file');
+      var dt = new DataTransfer(); dt.items.add(f);
+      fileInput.files = dt.files;
+      fileDrop.classList.add('has-file');
+      dropText.innerHTML = '<strong>' + esc(f.name) + '</strong><br>' + formatBytes(f.size);
+      fieldFile.classList.remove('invalid');
+      if(!titleInput.value.trim()){
+        var guess = titleFromFilename(f.name);
+        if(guess){ titleInput.value = guess; }
+      }
+    }
+
     fileDrop.addEventListener('click', function(){ fileInput.click(); });
     fileDrop.addEventListener('keydown', function(e){ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); fileInput.click(); } });
     fileInput.addEventListener('change', function(){
-      var f = fileInput.files && fileInput.files[0];
-      fileDrop.classList.toggle('has-file', !!f);
-      dropText.innerHTML = f ? ('<strong>' + esc(f.name) + '</strong><br>' + formatBytes(f.size)) : '<strong>Click to choose a PDF</strong><br>up to 20 MB';
-      if(f) fieldFile.classList.remove('invalid');
+      acceptFile(fileInput.files && fileInput.files[0]);
+    });
+    ['dragenter', 'dragover'].forEach(function(evt){
+      fileDrop.addEventListener(evt, function(e){ e.preventDefault(); e.stopPropagation(); fileDrop.classList.add('dragover'); });
+    });
+    ['dragleave', 'dragend'].forEach(function(evt){
+      fileDrop.addEventListener(evt, function(e){ e.preventDefault(); fileDrop.classList.remove('dragover'); });
+    });
+    fileDrop.addEventListener('drop', function(e){
+      e.preventDefault(); e.stopPropagation();
+      fileDrop.classList.remove('dragover');
+      var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      acceptFile(f);
     });
 
     function setNote(text, kind){
@@ -1128,6 +1204,13 @@ main{max-width:1080px;margin:0 auto;padding:28px 24px 64px;}
     document.getElementById('f-title').addEventListener('input', function(){ fieldTitle.classList.remove('invalid'); submitBtn.dataset.confirmDup = ''; });
     document.getElementById('f-authors').addEventListener('input', function(){ fieldAuthors.classList.remove('invalid'); });
     refreshFormDatalists();
+
+    /* Enter in any single-line field submits the form, for a quicker flow */
+    document.querySelectorAll('.upload-card-body input[type="text"]').forEach(function(input){
+      input.addEventListener('keydown', function(e){
+        if(e.key === 'Enter'){ e.preventDefault(); submitBtn.click(); }
+      });
+    });
 
     submitBtn.addEventListener('click', function(){
       var title = document.getElementById('f-title').value.trim();
@@ -1183,7 +1266,9 @@ main{max-width:1080px;margin:0 auto;padding:28px 24px 64px;}
         document.getElementById('f-link').value = '';
         fileInput.value = '';
         fileDrop.classList.remove('has-file');
-        dropText.innerHTML = '<strong>Click to choose a PDF</strong><br>up to 20 MB';
+        dropText.innerHTML = '<strong>Click, or drag a PDF here</strong><br>title & authors below fill in automatically where possible — up to 20 MB';
+        var moreDetails = document.getElementById('more-details');
+        if(moreDetails) moreDetails.open = false;
         submitBtn.disabled = false;
         submitBtn.dataset.confirmDup = '';
         location.hash = '#browse';
